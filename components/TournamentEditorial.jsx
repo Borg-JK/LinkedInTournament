@@ -54,7 +54,7 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
   useEffect(() => {
     if (router.isReady && SECTIONS.some(s => s.id === router.query.section)) setSection(router.query.section);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.isReady]);
+  }, [router.isReady, router.query.section]);
   const [themeGame, setThemeGame] = useState(tournament.games.length > 1 ? 'overall' : tournament.games[0]);
   const names = useMemberNames(tournament.members);
 
@@ -105,7 +105,7 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
           <a href="/" className="editorial-back-btn">← Back to games</a>
         </div>
 
-        <div className="tournament-section-tabs">
+        <div className="tournament-section-tabs" data-tour="t-tabs">
           {SECTIONS.map(s => (
             <button
               key={s.id}
@@ -132,6 +132,7 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
           </div>
         )}
 
+        <div data-tour="t-body">
         {section === 'chat' ? (
           // The chat doesn't need the scores, so it doesn't wait for them.
           <TournamentChat tournament={tournament} />
@@ -145,6 +146,7 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
             {section === 'scoring' && <ScoringTab {...tabProps} />}
           </>
         )}
+        </div>
       </div>
     </div>
   );

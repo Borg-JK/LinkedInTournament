@@ -83,7 +83,7 @@ export default function TournamentChat({ tournament }) {
   }
 
   return (
-    <section className="chat" aria-label={`${tournament.name} chat`}>
+    <section className="chat" data-tour="chat" aria-label={`${tournament.name} chat`}>
       <div className="chat-list" ref={listRef} onScroll={onScroll} style={listHeight ? { height: listHeight } : undefined}>
         {messages === null ? (
           <Skeleton variant="rows" count={3} />

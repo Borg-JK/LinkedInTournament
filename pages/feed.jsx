@@ -94,7 +94,7 @@ export default function FeedPage() {
 
   return (
     <AppShell>
-      <main className="app-main app-main-feed">
+      <main className="app-main app-main-feed" data-tour="feed">
         <div className="hero">
           <div className="hero-eyebrow">Today and yesterday</div>
           <h1>Feed</h1>

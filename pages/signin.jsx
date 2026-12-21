@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../lib/useAuth';
+import { startDemo } from '../lib/demo/mode';
 
 export default function SignIn() {
   const { user, loading, sendSignInLink, completeSignInFromLink } = useAuth();
@@ -115,6 +116,16 @@ export default function SignIn() {
               {busy ? 'Sending…' : 'Send sign-in link'}
             </button>
           </form>
+        )}
+
+        {!sent && (
+          <div className="signin-tour">
+            <div className="signin-or"><span>or</span></div>
+            <button type="button" className="btn btn-ghost" onClick={() => startDemo()}>Take the tour</button>
+            <p className="signin-tour-note">
+              No account needed. See a sample friend group's times, tournaments and feed, with a short tour of every page.
+            </p>
+          </div>
         )}
       </div>
     </div>

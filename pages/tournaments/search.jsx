@@ -76,7 +76,7 @@ export default function SearchTournaments() {
 
   return (
     <AppShell>
-      <main className="app-main app-main-medium">
+      <main className="app-main app-main-medium" data-tour="find">
         <div className="hero">
           <div className="hero-eyebrow">Discover</div>
           <h1>Find a tournament</h1>

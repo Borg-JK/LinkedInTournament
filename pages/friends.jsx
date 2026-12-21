@@ -97,7 +97,7 @@ export default function Friends() {
 
   return (
     <AppShell>
-      <main className="app-main">
+      <main className="app-main" data-tour="friends">
         <div className="hero">
           <div className="hero-eyebrow">Your network</div>
           <h1>Friends</h1>

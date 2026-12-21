@@ -307,7 +307,7 @@ export default function Home() {
             </div>
           </>
         ) : (
-          <div className="home-main">
+          <div className="home-main" data-tour="history">
             <PersonalHistoryTab />
           </div>
         )}

@@ -1,7 +1,25 @@
 // pages/_app.jsx
 import Head from 'next/head';
 import '../styles/globals.css';
-import { AuthProvider } from '../lib/useAuth';
+import { useEffect, useState } from 'react';
+import { AuthProvider, useAuth } from '../lib/useAuth';
+import { isDemo } from '../lib/demo/mode';
+import DemoTour, { DemoBadge } from '../components/DemoTour';
+
+// The "Take the tour" preview's tour and badge, over every page once the
+// sample account has loaded. Client-only, so the server render matches.
+function DemoLayer() {
+  const { user, profile } = useAuth();
+  const [on, setOn] = useState(false);
+  useEffect(() => { setOn(isDemo()); }, []);
+  if (!on || !user || !profile) return null;
+  return (
+    <>
+      <DemoBadge />
+      <DemoTour />
+    </>
+  );
+}
 
 // Regression-suite hook: exposes Chart.js's live instance registry so
 // tests/regression.spec.mjs can snapshot every chart's datasets. Behind the
@@ -29,6 +47,7 @@ export default function MyApp({ Component, pageProps }) {
         />
       </Head>
       <Component {...pageProps} />
+      <DemoLayer />
     </AuthProvider>
   );
 }
