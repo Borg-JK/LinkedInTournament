@@ -2484,7 +2484,9 @@ html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rg
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    /* One column per tab that's showing — Get app drops out in the app. */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left));
     background: var(--nav-bg);
   }
@@ -3281,6 +3283,427 @@ html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rg
 @media (prefers-reduced-motion: reduce) {
   .chat-send:active:not(:disabled), .notif-cta:active { transform: none; }
 }
+
+/* ── Get the app (pages/install.jsx, components/InstallShots.jsx) ── */
+
+/* Inside the installed app the tab has done its job. */
+@media (display-mode: standalone) {
+  .shell-nav-install { display: none; }
+}
+
+.install-desk-note {
+  margin: -16px 0 20px;
+  color: var(--page-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.install-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.install-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--dur-state) ease, background-color var(--dur-state) ease;
+}
+.install-pick.active { border-color: var(--accent); background: var(--accent-dim); }
+.install-pick-phone { font-weight: 700; font-size: 0.95rem; }
+.install-pick-browser { font-size: 0.82rem; color: var(--text-muted); }
+.install-pick.active .install-pick-browser { color: var(--accent-strong); }
+@media (hover: hover) and (pointer: fine) {
+  .install-pick:not(.active):hover { border-color: rgba(0, 0, 0, 0.22); }
+}
+
+.install-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  border-top: 4px solid var(--accent);
+}
+.install-quick .section-sub { margin-bottom: 0; }
+.install-quick-btn { padding: 11px 22px; font-size: 0.95rem; }
+.install-done .section-sub { margin-bottom: 0; }
+
+.install-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.install-step {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.install-step-text { min-width: 0; }
+.install-step-num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.install-step h2 { font-size: 1.15rem; margin: 2px 0 8px; }
+.install-step-text p { color: var(--text-soft); font-size: 0.93rem; line-height: 1.5; }
+.install-foot {
+  margin-top: 24px;
+  color: var(--page-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+@media (max-width: 860px) {
+  .install-steps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 520px) {
+  .install-picker { gap: 6px; }
+  .install-pick { padding: 10px; }
+  .install-step { padding: 16px; gap: 14px; }
+  .install-step h2 { font-size: 1.02rem; }
+  .install-step-text p { font-size: 0.88rem; }
+}
+
+/* The drawn phone screens. Fixed pixel sizes inside — they're pictures —
+   with the phone itself scaled down on narrow screens. */
+.ishot-phone {
+  --ishot-w: 168px;
+  flex: none;
+  width: var(--ishot-w);
+  aspect-ratio: 9 / 18.5;
+  padding: 5px;
+  border-radius: 26px;
+  background: #1c1c1e;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  font-family: -apple-system, 'DM Sans', system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ishot-android { border-radius: 20px; font-family: 'Roboto', 'DM Sans', system-ui, sans-serif; }
+@media (max-width: 520px) { .ishot-phone { --ishot-w: 128px; } }
+.ishot-screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 21px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  font-size: 8px;
+  color: #111;
+}
+.ishot-android .ishot-screen { border-radius: 16px; }
+@media (max-width: 520px) { .ishot-screen { font-size: 6.2px; } }
+.ishot-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.6em;
+  padding: 0 1.6em;
+  font-weight: 700;
+  font-size: 0.95em;
+  background: #f4f2ee;
+  position: relative;
+  z-index: 3;
+}
+.ishot-status-right { font-size: 0.7em; letter-spacing: -0.1em; }
+.ishot-camera {
+  width: 5.5em;
+  height: 1.6em;
+  border-radius: 1em;
+  background: #000;
+}
+.ishot-android .ishot-camera { width: 1.3em; height: 1.3em; }
+
+.ishot-site { flex: 1; display: flex; flex-direction: column; background: #f4f2ee; min-height: 0; }
+.ishot-site-bar {
+  background: #0a66c2;
+  color: #fff;
+  font-weight: 700;
+  padding: 0.9em 1.2em;
+  font-size: 1em;
+}
+.ishot-site-body { padding: 1.2em; display: flex; flex-direction: column; gap: 0.9em; }
+.ishot-site-line { display: block; height: 0.8em; border-radius: 0.4em; background: rgba(0, 0, 0, 0.12); }
+.ishot-w60 { width: 60%; } .ishot-w50 { width: 50%; } .ishot-w40 { width: 40%; } .ishot-w30 { width: 30%; }
+.ishot-site-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 1em;
+  border-radius: 0.9em;
+  background: #fff;
+}
+.ishot-site-card > span:first-child { width: 2.2em; height: 2.2em; border-radius: 0.6em; flex: none; }
+.ishot-site-card .ishot-site-line { flex: 0 0 auto; }
+.ishot-q { background: #0a1240; } .ishot-t { background: #c9942a; } .ishot-z { background: #c4521f; }
+/* Behind a menu or sheet, the page darkens — as it does on the phone. */
+.ishot-dim { filter: brightness(0.6); }
+
+.ishot-tap {
+  position: relative;
+  display: block;
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.25em #fff, 0 0 0 0.6em #e8590c;
+  animation: ishot-pulse 1.6s ease-in-out infinite;
+  z-index: 2;
+}
+.ishot-tap-row { border-radius: 0.8em; }
+.ishot-tap-app { border-radius: 1.1em; }
+@keyframes ishot-pulse {
+  50% { box-shadow: 0 0 0 0.25em #fff, 0 0 0 0.85em rgba(232, 89, 12, 0.55); }
+}
+@media (prefers-reduced-motion: reduce) { .ishot-tap { animation: none; } }
+
+.ishot-round, .ishot-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9em;
+  height: 2.9em;
+  border-radius: 50%;
+  color: #111;
+  font-size: 1.1em;
+  flex: none;
+}
+.ishot-round { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.18); }
+.ishot-round svg, .ishot-icon-btn svg { width: 1.3em; height: 1.3em; }
+.ishot-round-tap { flex: none; }
+.ishot-bold { font-weight: 700; }
+
+/* Safari, iPhone */
+.ishot-safari-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.9em 1em 2.2em;
+  z-index: 3;
+}
+.ishot-safari-url {
+  flex: 1;
+  min-width: 0;
+  height: 2.9em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.5em;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.18);
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 0.8em;
+}
+.ishot-ios-pop {
+  position: absolute;
+  right: 1em;
+  bottom: 5.4em;
+  width: 62%;
+  padding: 0.5em;
+  border-radius: 1.3em;
+  background: rgba(250, 250, 250, 0.97);
+  box-shadow: 0 0.4em 1.6em rgba(0, 0, 0, 0.3);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+.ishot-pop-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8em 0.9em;
+  font-size: 1em;
+}
+.ishot-pop-row svg { width: 1.3em; height: 1.3em; }
+
+/* Chrome, iPhone */
+.ishot-chrome-ios-bar { flex: none; padding: 0.5em 0.9em 0.7em; background: #f2f2f7; position: relative; z-index: 1; }
+.ishot-chrome-omni {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 3em;
+  padding: 0 0.3em 0 1em;
+  border-radius: 1.5em;
+  background: #e4e4ea;
+}
+.ishot-lock { font-size: 0.75em; }
+.ishot-omni-url { flex: 1; min-width: 0; font-size: 0.85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ishot-chrome-ios-toolbar {
+  flex: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.7em 0 2.2em;
+  background: #f2f2f7;
+  font-size: 1.3em;
+  color: #333;
+}
+.ishot-chrome-ios-toolbar svg { width: 1em; height: 1em; }
+.ishot-tabcount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6em;
+  height: 1.6em;
+  border: 0.13em solid currentColor;
+  border-radius: 0.35em;
+  font-size: 0.7em;
+  font-weight: 700;
+}
+
+/* The iPhone share sheet and Add to Home Screen */
+.ishot-sheet {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 74%;
+  padding: 1.2em 1em 2em;
+  border-radius: 1.8em 1.8em 0 0;
+  background: #f2f2f7;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+.ishot-sheet-tall { height: 88%; }
+.ishot-sheet-head { display: flex; align-items: center; gap: 0.8em; }
+.ishot-sheet-head > div, .ishot-and-dialog-app > div { min-width: 0; }
+.ishot-sheet-icon { width: 3.2em; height: 3.2em; border-radius: 0.8em; }
+.ishot-sheet-title { font-weight: 700; font-size: 1em; }
+.ishot-sheet-sub { color: #8a8a8e; font-size: 0.82em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ishot-sheet-apps { display: flex; gap: 1.2em; padding: 0.3em 0.2em; }
+.ishot-sheet-apps span { width: 3.6em; height: 3.6em; border-radius: 0.9em; }
+.ishot-sheet-list { display: flex; flex-direction: column; border-radius: 1em; background: #fff; overflow: visible; }
+.ishot-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85em 1em;
+  border-bottom: 1px solid #ececf0;
+  font-size: 0.95em;
+}
+.ishot-tap-row .ishot-sheet-row { background: #fff; border-radius: 0.8em; border-bottom: 0; font-weight: 700; }
+.ishot-row-glyph { width: 1.2em; height: 1.2em; border-radius: 0.3em; border: 0.12em solid #555; }
+.ishot-add-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; padding: 0.2em 0 0.4em; }
+.ishot-add-title { font-weight: 700; font-size: 0.9em; }
+.ishot-ios-link { color: #0a84ff; font-size: 0.95em; display: inline-block; padding: 0.4em 0.7em; }
+.ishot-add-card { display: flex; align-items: center; gap: 1em; padding: 1em; border-radius: 1em; background: #fff; }
+.ishot-add-icon { width: 4.2em; height: 4.2em; border-radius: 1em; }
+.ishot-add-fields { min-width: 0; flex: 1; }
+.ishot-add-name { font-size: 1.05em; font-weight: 600; padding-bottom: 0.3em; border-bottom: 1px solid #ececf0; margin-bottom: 0.3em; }
+.ishot-add-toggle-row { justify-content: space-between; font-size: 0.95em; }
+.ishot-toggle {
+  position: relative;
+  width: 3.4em;
+  height: 2em;
+  border-radius: 1em;
+  background: #34c759;
+}
+.ishot-toggle::after {
+  content: '';
+  position: absolute;
+  right: 0.2em; top: 0.2em;
+  width: 1.6em; height: 1.6em;
+  border-radius: 50%;
+  background: #fff;
+}
+.ishot-add-note { color: #8a8a8e; font-size: 0.78em; line-height: 1.4; padding: 0 0.4em; }
+
+/* Chrome, Android */
+.ishot-chrome-and-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0.7em;
+  background: #fff;
+  position: relative;
+  z-index: 1;
+  color: #333;
+}
+.ishot-house { font-size: 1.5em; line-height: 1; }
+.ishot-and-omni { flex: 1; min-width: 0; height: 2.8em; background: #eef1f6; padding-right: 1em; }
+.ishot-and-menu {
+  position: absolute;
+  top: 2.9em;
+  right: 0.5em;
+  width: 70%;
+  padding: 0.4em 0 0.6em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 0.4em 1.6em rgba(0, 0, 0, 0.3);
+  z-index: 3;
+}
+.ishot-and-menu-icons {
+  display: flex;
+  justify-content: space-around;
+  padding: 0.5em 0.4em 0.7em;
+  border-bottom: 1px solid #e6e6e6;
+  font-size: 1.2em;
+  color: #444;
+}
+.ishot-and-item { padding: 0.75em 1.3em; font-size: 0.95em; }
+.ishot-and-menu .ishot-tap-row { margin: 0.2em 0.4em 0; background: #fff; }
+.ishot-and-menu .ishot-tap-row .ishot-and-item { padding-left: 0.9em; }
+.ishot-and-dialog {
+  position: absolute;
+  left: 1.2em; right: 1.2em;
+  top: 34%;
+  padding: 1.6em 1.4em 1.2em;
+  border-radius: 1.8em;
+  background: #f3f0f7;
+  box-shadow: 0 0.4em 1.6em rgba(0, 0, 0, 0.3);
+  z-index: 3;
+}
+.ishot-and-dialog-title { font-size: 1.3em; margin-bottom: 1.1em; }
+.ishot-and-dialog-app { display: flex; align-items: center; gap: 1em; margin-bottom: 1.4em; }
+.ishot-and-dialog-app img { width: 3.6em; height: 3.6em; border-radius: 50%; }
+.ishot-and-dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 1.4em; color: #0b57d0; font-weight: 600; }
+.ishot-and-install { display: inline-block; padding: 0.5em 1em; }
+
+/* The home screen, at the end */
+.ishot-home {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.6em 1.2em 1.4em;
+  background: linear-gradient(160deg, #6a8fd6, #c4a5d9 55%, #f2b9a0);
+}
+.ishot-home-android { background: linear-gradient(160deg, #2f5d50, #7fa88f 60%, #d6cfa8); }
+.ishot-home-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4em 0.8em; justify-items: center; }
+.ishot-home-app { display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+.ishot-home-app > span, .ishot-home-app img { width: 3.6em; height: 3.6em; border-radius: 0.9em; display: block; }
+.ishot-home-android .ishot-home-app > span, .ishot-home-android .ishot-home-app img { border-radius: 50%; }
+.ishot-home-app i { display: block; width: 2.6em; height: 0.5em; border-radius: 0.3em; background: rgba(255, 255, 255, 0.6); }
+.ishot-home-app b { color: #fff; font-size: 0.75em; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.ishot-home-ours { padding: 0.3em; }
+.ishot-home-dock { display: flex; justify-content: space-around; padding: 0.8em; border-radius: 1.6em; background: rgba(255, 255, 255, 0.3); }
+.ishot-home-dock span { width: 3.4em; height: 3.4em; border-radius: 0.9em; }
+.ishot-home-android .ishot-home-dock span { border-radius: 50%; }
+.ishot-home-android .ishot-home-dock { background: transparent; }
 
 /* ── Safe areas ─────────────────────────────────────────────────────
    The app renders full-bleed on a phone (viewport-fit=cover in _app, a

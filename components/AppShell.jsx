@@ -21,6 +21,7 @@ function sectionFor(pathname, query) {
   if (pathname.startsWith('/feed')) return 'feed';
   if (pathname.startsWith('/friends')) return 'friends';
   if (pathname.startsWith('/tournaments/search')) return 'find';
+  if (pathname.startsWith('/install')) return 'install';
   return 'today';
 }
 
@@ -91,6 +92,8 @@ export default function AppShell({ children }) {
     { id: 'find', label: 'Find', icon: 'find', href: '/tournaments/search' },
     { id: 'friends', label: 'Friends', icon: 'friends', href: '/friends', badge: incomingRequests.length },
     { id: 'history', label: 'History', icon: 'history', href: '/?view=history' },
+    // Hidden by CSS inside the installed app, where it has done its job.
+    { id: 'install', label: 'Get app', icon: 'install', href: '/install' },
   ];
   const here = id => (current === id ? 'page' : undefined);
 
@@ -100,7 +103,7 @@ export default function AppShell({ children }) {
         <a href="/" className="shell-brand">LinkedIn<br />Tournament</a>
         <nav className="shell-nav" aria-label="Sections" data-tour="nav">
           {NAV.map(n => (
-            <a key={n.id} href={n.href} className="shell-nav-item" aria-current={here(n.id)}>
+            <a key={n.id} href={n.href} className={`shell-nav-item shell-nav-${n.id}`} aria-current={here(n.id)}>
               <NavIcon name={n.icon} />
               <span>{n.label}</span>
               {n.badge > 0 && <span className="shell-badge">{n.badge}</span>}
@@ -144,7 +147,7 @@ export default function AppShell({ children }) {
 
       <nav className="shell-tabbar" aria-label="Sections" data-tour="nav">
         {NAV.map(n => (
-          <a key={n.id} href={n.href} className="shell-tab" aria-current={here(n.id)}>
+          <a key={n.id} href={n.href} className={`shell-tab shell-nav-${n.id}`} aria-current={here(n.id)}>
             <span className="shell-tab-icon">
               <NavIcon name={n.icon} size={22} />
               {n.badge > 0 && <span className="shell-tab-badge">{n.badge}</span>}
