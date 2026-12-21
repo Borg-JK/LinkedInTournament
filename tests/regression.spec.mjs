@@ -523,6 +523,11 @@ async function recordSettings(page, out) {
   await page.locator('.order-row').first().waitFor({ timeout: 90 * 1000 });
   await page.getByLabel('One paste box for all games').check();
   await settle(page, { quietMs: 300 });
+  // Borg has every game in for the day, which leaves the one box nothing to
+  // do — so it's hidden. Take his Wend time out to bring it back, and keep
+  // what's there to put back afterwards.
+  const originals = { queens: await getScoreDoc('queens'), wend: await getScoreDoc('wend') };
+  await deleteScoreDoc('wend');
   await page.goto('/');
   await page.locator('.quick-paste').waitFor({ timeout: 90 * 1000 });
   await settle(page);
@@ -540,10 +545,19 @@ async function recordSettings(page, out) {
     out['home/quick-paste/saved'] = { saved: (await page.locator('.quick-paste-saved').textContent()).trim(), scoreBoxes };
   }
 
-  // Put it all back: Borg's real Queens time, the default order and mode.
-  await page.locator('#quick-paste-input').fill('Queens #896 | 0:18\nlnkd.in/queens.');
+  // The last game in: the box goes, the per-game boxes stay.
+  await page.locator('#quick-paste-input').fill('Wend #127 | 1:24\nlnkd.in/wend.');
   await page.locator('.quick-paste-save').click();
-  await page.locator('.quick-paste-saved').waitFor();
+  await page.locator('.quick-paste').waitFor({ state: 'detached' });
+  await settle(page, { quietMs: 300 });
+  out['home/quick-paste/all-in'] = {
+    count: (await page.locator('.score-day-count').textContent()).trim(),
+    boxes: (await extract(page)).scoreBoxes.length,
+  };
+
+  // Put it all back: Borg's real times, the default order and mode.
+  await putScoreDoc('queens', originals.queens);
+  await putScoreDoc('wend', originals.wend);
   await page.goto('/settings');
   await page.locator('.order-row').first().waitFor({ timeout: 90 * 1000 });
   await page.getByRole('button', { name: 'Reset' }).click();
@@ -590,6 +604,27 @@ async function resetNotificationsSeen() {
   if (!res.ok) throw new Error(`Couldn't reset notificationsSeenAt: ${res.status}`);
 }
 
+// Borg's score documents for the frozen day, through the emulator's admin
+// access: the quick-paste walk takes one out and puts them back as they were.
+function scoreDocUrl(gameId) {
+  const host = process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080';
+  return `http://${host}/v1/projects/demo-lt/databases/(default)/documents/scores/u_borg/${gameId}/2026-10-13`;
+}
+const OWNER = { Authorization: 'Bearer owner', 'Content-Type': 'application/json' };
+async function getScoreDoc(gameId) {
+  const res = await fetch(scoreDocUrl(gameId), { headers: OWNER });
+  if (!res.ok) throw new Error(`Couldn't read Borg's ${gameId} score: ${res.status}`);
+  return (await res.json()).fields;
+}
+async function deleteScoreDoc(gameId) {
+  const res = await fetch(scoreDocUrl(gameId), { method: 'DELETE', headers: OWNER });
+  if (!res.ok) throw new Error(`Couldn't delete Borg's ${gameId} score: ${res.status}`);
+}
+async function putScoreDoc(gameId, fields) {
+  const res = await fetch(scoreDocUrl(gameId), { method: 'PATCH', headers: OWNER, body: JSON.stringify({ fields }) });
+  if (!res.ok) throw new Error(`Couldn't restore Borg's ${gameId} score: ${res.status}`);
+}
+
 async function recordFunctional(browser) {
   const { context, page } = await newPage(browser, VIEWPORTS[2]);
   await signIn(page, LOGIN_EMAIL);
@@ -631,6 +666,15 @@ const SCREEN_VIEWS = [
   { name: 'feed', go: async p => { await p.goto('/feed'); } },
   { name: 'feed-tournament', go: async p => { await p.goto('/feed?view=tournaments'); } },
   { name: 'settings', go: async p => { await p.goto('/settings'); await p.locator('.order-row').first().waitFor(); } },
+  { name: 'install', go: async p => { await p.goto('/install'); await p.locator('.install-step').first().waitFor(); } },
+  {
+    name: 'install-android',
+    go: async p => {
+      await p.goto('/install');
+      await p.getByRole('tab', { name: /Android/ }).click();
+      await p.locator('.ishot-and-menu').waitFor();
+    },
+  },
   {
     name: 'skim-chat',
     go: async p => {

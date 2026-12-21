@@ -204,6 +204,9 @@ export default function ScoreBoxes() {
   const beforePublish = liveDay !== todayIso();
 
   const filledIn = GAMES.filter(g => scores[g.id]).length;
+  // Once every game for the day is in, there's nothing left to paste — the
+  // one box goes, and a score can still be changed in its own game's box.
+  const showQuickPaste = defaultMode === 'single' && (loading || filledIn < GAMES.length);
 
   return (
     <section className="score-day">
@@ -239,9 +242,9 @@ export default function ScoreBoxes() {
         </p>
       )}
 
-      {defaultMode === 'single' && <QuickPasteBox scoresByDate={{ [dateIso]: scores }} />}
+      {showQuickPaste && <QuickPasteBox scoresByDate={{ [dateIso]: scores }} />}
 
-      <div className="score-boxes-grid" data-tour={defaultMode === 'single' ? undefined : 'scores'}>
+      <div className="score-boxes-grid" data-tour={showQuickPaste ? undefined : 'scores'}>
         {games.map(game => (
           <ScoreBox
             key={`${game.id}|${dateIso}`}

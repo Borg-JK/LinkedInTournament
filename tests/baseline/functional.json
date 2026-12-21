@@ -27472,9 +27472,13 @@
       {
         "game": "Wend",
         "num": "#127",
-        "time": "1:24"
+        "time": null
       }
     ]
+  },
+  "home/quick-paste/all-in": {
+    "count": "6 of 6 filled in",
+    "boxes": 6
   },
   "settings/restored": {
     "order": [
