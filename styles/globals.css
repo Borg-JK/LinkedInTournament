@@ -3776,6 +3776,39 @@ html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rg
   overflow-wrap: anywhere;
 }
 .og-subtitle { margin-top: 28px; }
+.og-year-champ { border-left: 6px solid var(--champ); }
+.og-year-eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: var(--track-eyebrow);
+  color: var(--ed-card-muted);
+  font-weight: 600;
+}
+.og-year-name {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--track-display);
+  margin: 10px 0 12px;
+  overflow-wrap: anywhere;
+}
+.og-year-table td strong { font-weight: 700; }
+/* Names stay whole; the table scrolls sideways on a phone instead. */
+.og-year-table .player-name-cell { white-space: nowrap; }
+.og-year-games { list-style: none; margin: 0; padding: 0; }
+.og-year-games li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ed-border);
+  flex-wrap: wrap;
+}
+.og-year-games li:last-child { border-bottom: 0; }
+.og-year-game { font-weight: 600; }
+.og-year-game-value { margin-left: 8px; color: var(--ed-card-muted); font-variant-numeric: tabular-nums; }
 /* The phone header runs column-reverse (the back button on top); the
    scoring picker belongs under the title instead. */
 @media (max-width: 640px) {

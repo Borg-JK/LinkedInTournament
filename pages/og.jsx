@@ -10,6 +10,7 @@ import { SCORING_METRICS } from '../lib/scoring';
 import AppShell from '../components/AppShell';
 import TournamentEditorial from '../components/TournamentEditorial';
 import OgAccessPanel, { OgImport } from '../components/OgAccessPanel';
+import OgYearWinner from '../components/OgYearWinner';
 import Skeleton from '../components/Skeleton';
 import { getGame } from '../lib/games';
 
@@ -116,11 +117,18 @@ export default function OgTournament() {
             </select>
           </label>
         )}
-        extraSections={status === 'owner' ? [{
-          id: 'access',
-          label: 'Who can see this',
-          render: () => <OgAccessPanel access={access} myUid={user.uid} archive={archive} />,
-        }] : []}
+        extraSections={[
+          {
+            id: 'year',
+            label: 'Year winner',
+            render: () => <OgYearWinner tournament={tournament} byUidGame={view.byUidGame} names={view.names} end={view.end} />,
+          },
+          ...(status === 'owner' ? [{
+            id: 'access',
+            label: 'Who can see this',
+            render: () => <OgAccessPanel access={access} myUid={user.uid} archive={archive} />,
+          }] : []),
+        ]}
       />
     </AppShell>
   );

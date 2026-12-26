@@ -81,7 +81,7 @@ test('the OG Tournament: private, imported, shared and unshared', async ({ brows
   const stops = stopSentences(GAME_ENDS, DATA_END);
   if (stops) await expect(borg.page.locator('.tournament-sub')).toContainText(stops);
   const tabs = borg.page.locator('.tournament-section-tabs');
-  for (const label of ['Standings', 'Hall of Fame', 'Battle', 'Scoring', 'Who can see this']) {
+  for (const label of ['Standings', 'Hall of Fame', 'Battle', 'Scoring', 'Year winner', 'Who can see this']) {
     await expect(tabs.getByRole('button', { name: label })).toBeVisible();
   }
   await expect(tabs.getByRole('button', { name: 'Chat' })).toHaveCount(0);
@@ -94,6 +94,19 @@ test('the OG Tournament: private, imported, shared and unshared', async ({ brows
   await tabs.getByRole('button', { name: 'Hall of Fame' }).click();
   await expect(borg.page.locator('.editorial')).toContainText('January');
   await expect(borg.page.locator('.editorial')).toContainText('September');
+
+  // The year winner: the top of the year table, with a winner for every game.
+  await tabs.getByRole('button', { name: 'Year winner' }).click();
+  await expect(borg.page.locator('.og-year-eyebrow')).toHaveText(/^2026 champions?$/);
+  const firstRow = borg.page.locator('.og-year-table tbody tr').first();
+  await expect(firstRow.locator('.rank-badge')).toHaveText('1');
+  const champion = (await firstRow.locator('.player-name-cell').innerText()).trim();
+  await expect(borg.page.locator('.og-year-name')).toContainText(champion);
+  await expect(borg.page.locator('.og-year-champ')).toContainText(`Counted up to ${fmtDay(DATA_END).replace(/ \d{4}$/, '')}`);
+  await expect(borg.page.locator('.og-year-table thead th')).toHaveCount(Object.keys(LABELS).length + 3);
+  const gameRows = borg.page.locator('.og-year-games li');
+  await expect(gameRows).toHaveCount(Object.keys(LABELS).length);
+  for (const label of Object.values(LABELS)) await expect(gameRows.filter({ hasText: label }).locator('.player-chip')).toHaveCount(1);
 
   // Let Ana in.
   await tabs.getByRole('button', { name: 'Who can see this' }).click();
@@ -125,6 +138,8 @@ test('the OG Tournament: private, imported, shared and unshared', async ({ brows
   await ogTab(ana.page).click();
   await expect(ana.page.locator('.tournament-title')).toHaveText('The OG Tournament');
   await expect(ana.page.locator('.tournament-section-tabs').getByRole('button', { name: 'Who can see this' })).toHaveCount(0);
+  await ana.page.locator('.tournament-section-tabs').getByRole('button', { name: 'Year winner' }).click();
+  await expect(ana.page.locator('.og-year-name')).not.toBeEmpty();
 
   // And out again.
   borg.page.once('dialog', d => d.accept());
