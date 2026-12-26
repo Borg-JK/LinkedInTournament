@@ -23,6 +23,10 @@ tango.txt
 mini.txt
 zip.txt
 patches.txt
+wend.txt
+sumbreak.txt
+wend_data.json
+sumbreak_data.json
 
 # Real names for WhatsApp nicknames and numbers (see parse_chat.py).
 name_aliases.json

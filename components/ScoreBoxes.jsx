@@ -10,7 +10,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../lib/useAuth';
 import { useScoresForDate, submitScore, deleteScore } from '../lib/useScores';
 import {
-  GAMES, puzzleNumberFor, dateForPuzzleNumber, todayIso,
+  isPlayableOn, puzzleNumberFor, dateForPuzzleNumber, todayIso,
   activePuzzleDayIso, addDaysIso, PUZZLE_PUBLISH_HOUR, orderedGames,
 } from '../lib/games';
 import { formatSeconds } from '../lib/time';
@@ -196,17 +196,18 @@ export default function ScoreBoxes() {
   const [dateIso, setDateIso] = useState(liveDay);
   const { scores, loading, error, retry } = useScoresForDate(dateIso);
   const defaultMode = profile?.scoreEntryDefault || 'paste';
-  // The order this person chose in Settings.
-  const games = orderedGames(profile?.gameOrder);
+  // The order this person chose in Settings, leaving out any game that had
+  // no puzzle yet on the day shown.
+  const games = orderedGames(profile?.gameOrder).filter(g => isPlayableOn(g.id, dateIso));
 
   // Only worth explaining when it's actually counter-intuitive — i.e. while
   // the live puzzle is dated yesterday because 09:00 hasn't come round yet.
   const beforePublish = liveDay !== todayIso();
 
-  const filledIn = GAMES.filter(g => scores[g.id]).length;
+  const filledIn = games.filter(g => scores[g.id]).length;
   // Once every game for the day is in, there's nothing left to paste — the
   // one box goes, and a score can still be changed in its own game's box.
-  const showQuickPaste = defaultMode === 'single' && (loading || filledIn < GAMES.length);
+  const showQuickPaste = defaultMode === 'single' && (loading || filledIn < games.length);
 
   return (
     <section className="score-day">
@@ -232,7 +233,7 @@ export default function ScoreBoxes() {
             <span className="score-day-tab-date">{dayLabel(previousDay)}</span>
           </button>
         </div>
-        {!loading && <span className="score-day-count">{filledIn} of {GAMES.length} filled in</span>}
+        {!loading && <span className="score-day-count">{filledIn} of {games.length} filled in</span>}
       </div>
 
       {beforePublish && (

@@ -1,13 +1,13 @@
 """
 parse_chat.py
-Parses WhatsApp chat txt files for all 5 games and updates the dashboard HTML.
+Parses WhatsApp chat txt files for every game and updates the dashboard HTML.
 
 Usage:  python parse_chat.py [path/to/index.html]
 
 If no path is given, looks for index.html in the same directory as this script.
 
 Files expected in the same directory as this script (or CWD):
-  queens.txt   tango.txt   mini.txt   zip.txt   patches.txt
+  queens.txt   tango.txt   mini.txt   zip.txt   patches.txt   wend.txt   sumbreak.txt
 
 Only entries from 2026-01-01 onwards are included.
 
@@ -55,8 +55,8 @@ GAMES = {
         "time_key":   "mini_time",
         "base_num":   143,
         "base_date":  datetime(2026, 1, 1),
-        "pattern":    re.compile(r'Mini Sudoku\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
-        "pattern2":   re.compile(r'Mini Sudoku\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
+        "pattern":    re.compile(r'Mini S[ou]doku\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
+        "pattern2":   re.compile(r'Mini S[ou]doku\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
     },
     "zip": {
         "file":       "zip.txt",
@@ -77,6 +77,27 @@ GAMES = {
         "base_date":  datetime(2026, 3, 18),   # Patches #1 was 18/03/2026
         "pattern":    re.compile(r'Patc[hj]es\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
         "pattern2":   re.compile(r'Patc[hj]es\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
+    },
+    "wend": {
+        "file":       "wend.txt",
+        "js_var":     "WEND_DATA",
+        "num_key":    "wend_num",
+        "time_key":   "wend_time",
+        "base_num":   115,
+        "base_date":  datetime(2026, 10, 1),   # Wend #115 was 01/10/2026
+        "pattern":    re.compile(r'Wend\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
+        "pattern2":   re.compile(r'Wend\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
+    },
+    "sumbreak": {
+        "file":       "sumbreak.txt",
+        "js_var":     "SUMBREAK_DATA",
+        "num_key":    "sumbreak_num",
+        "time_key":   "sumbreak_time",
+        "base_num":   1,
+        "base_date":  datetime(2026, 11, 18),  # Sumbreak #1 was 18/11/2026
+        "first_num":  2,                       # the group played #1 as a tutorial
+        "pattern":    re.compile(r'Sumbreak\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
+        "pattern2":   re.compile(r'Sumbreak\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
     },
 }
 
@@ -261,6 +282,8 @@ def parse_game(game_cfg):
             continue
 
         game_num = int(m.group(1))
+        if game_num < game_cfg.get("first_num", 0):
+            continue
         mins, secs = int(m.group(2)), int(m.group(3))
         correct_date = base_date + timedelta(days=(game_num - base_num))
         if correct_date < START_DATE:

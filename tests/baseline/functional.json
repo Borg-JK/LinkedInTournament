@@ -336,6 +336,9 @@
       ]
     ]
   },
+  "home/today/compare/sumbreak": {
+    "compareRows": []
+  },
   "home/today/tournament-info/0": {
     "config": [
       "Queens, Tango, Mini Sudoku, Zip, Patches",
@@ -679,6 +682,16 @@
         "13",
         "13"
       ],
+      [
+        "2026",
+        "6",
+        "6"
+      ]
+    ]
+  },
+  "home/history/2026-10/chart/Sumbreak": {
+    "charts": [],
+    "statLine": [
       [
         "2026",
         "6",
@@ -1574,6 +1587,16 @@
     ]
   },
   "home/history/2026-09/chart/Wend": {
+    "charts": [],
+    "statLine": [
+      [
+        "2026",
+        "5",
+        "6"
+      ]
+    ]
+  },
+  "home/history/2026-09/chart/Sumbreak": {
     "charts": [],
     "statLine": [
       [
@@ -27411,7 +27434,8 @@
       "Mini Sudoku",
       "Zip",
       "Patches",
-      "Wend"
+      "Wend",
+      "Sumbreak"
     ]
   },
   "settings/zip-first": {
@@ -27421,7 +27445,8 @@
       "Tango",
       "Mini Sudoku",
       "Patches",
-      "Wend"
+      "Wend",
+      "Sumbreak"
     ]
   },
   "home/game-order": {
@@ -27487,7 +27512,8 @@
       "Mini Sudoku",
       "Zip",
       "Patches",
-      "Wend"
+      "Wend",
+      "Sumbreak"
     ]
   },
   "tour/steps": {

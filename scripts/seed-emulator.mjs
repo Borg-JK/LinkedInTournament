@@ -44,8 +44,8 @@ const PLAYERS = [
   { uid: 'u_zero',  username: 'Zed',   email: 'zed@test.local',    skill: 1.00, turnout: 0.00 },
 ];
 
-const GAMES = ['queens', 'tango', 'mini', 'zip', 'patches', 'wend'];
-const BASE_SECONDS = { queens: 28, tango: 40, mini: 45, zip: 22, patches: 35, wend: 75 };
+const GAMES = ['queens', 'tango', 'mini', 'zip', 'patches', 'wend', 'sumbreak'];
+const BASE_SECONDS = { queens: 28, tango: 40, mini: 45, zip: 22, patches: 35, wend: 75, sumbreak: 50 };
 
 const FIRST_DAY = '2026-09-01';
 // The suite freezes the browser clock at noon on this day. It must stay in
@@ -123,6 +123,7 @@ async function seed() {
   for (const date of days(FIRST_DAY, LAST_DAY)) {
     for (const game of GAMES) {
       if (game === 'wend' && date < '2026-10-01') continue; // Wend launched Oct 1
+      if (game === 'sumbreak' && date < '2026-11-18') continue; // Sumbreak launched Nov 18
       for (const p of PLAYERS) {
         const roll = rand();
         const jitter = rand();

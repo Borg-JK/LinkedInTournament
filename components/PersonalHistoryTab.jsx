@@ -14,7 +14,7 @@ import { Line } from 'react-chartjs-2';
 import '../lib/chartTheme';
 import { useAuth } from '../lib/useAuth';
 import { usePlayerGameScores, submitScore, deleteScore } from '../lib/useScores';
-import { GAMES, puzzleNumberFor, todayIso, activePuzzleDayIso } from '../lib/games';
+import { GAMES, isPlayableOn, puzzleNumberFor, todayIso, activePuzzleDayIso } from '../lib/games';
 import { formatSeconds } from '../lib/time';
 import { themeFor } from '../lib/theme';
 import { buildMonthlyHistory, monthDays, buildDayPicker, dailyTimesForGame } from '../lib/personalHistory';
@@ -213,7 +213,7 @@ export default function PersonalHistoryTab() {
         </div>
 
         <div className="day-fill-grid">
-          {GAMES.map(g => {
+          {GAMES.filter(g => isPlayableOn(g.id, activeDay)).map(g => {
             const entry = (entriesByGame[g.id] || []).find(e => e.date === activeDay) || null;
             const key = `${g.id}|${activeDay}`;
             const isEditing = editingKey === key;

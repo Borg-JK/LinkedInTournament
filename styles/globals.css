@@ -1338,6 +1338,7 @@ html[data-theme="mini"]    { --ed-bg:#d8e2d0; --ed-bg-soft:#e8efe2; --ed-text:#1
 html[data-theme="zip"]     { --ed-bg:#f5d4ba; --ed-bg-soft:#fae3cf; --ed-text:#1a1a1a; --ed-text-muted:rgba(0,0,0,.55); --ed-accent:#c4521f; --ed-accent2:#a84015; --ed-on-accent:#ffffff; --ed-card:#fff; --ed-card-text:#1a1a1a; --ed-card-muted:#8a8a8a; --ed-border:rgba(0,0,0,.08); }
 html[data-theme="patches"] { --ed-bg:#d8dcc4; --ed-bg-soft:#e6e9d6; --ed-text:#1a1a1a; --ed-text-muted:rgba(0,0,0,.55); --ed-accent:#5c7a3a; --ed-accent2:#42591f; --ed-on-accent:#ffffff; --ed-card:#fff; --ed-card-text:#1a1a1a; --ed-card-muted:#8a8a8a; --ed-border:rgba(0,0,0,.08); }
 html[data-theme="wend"]    { --ed-bg:#d6e4f0; --ed-bg-soft:#e8f1f8; --ed-text:#1a1a1a; --ed-text-muted:rgba(0,0,0,.55); --ed-accent:#3a6ea5; --ed-accent2:#285279; --ed-on-accent:#ffffff; --ed-card:#fff; --ed-card-text:#1a1a1a; --ed-card-muted:#8a8a8a; --ed-border:rgba(0,0,0,.08); }
+html[data-theme="sumbreak"]{ --ed-bg:#e4dbea; --ed-bg-soft:#f0eaf4; --ed-text:#1a1a1a; --ed-text-muted:rgba(0,0,0,.55); --ed-accent:#7a4a8c; --ed-accent2:#5c3270; --ed-on-accent:#ffffff; --ed-card:#fff; --ed-card-text:#1a1a1a; --ed-card-muted:#8a8a8a; --ed-border:rgba(0,0,0,.08); }
 html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rgba(0,0,0,.9); --ed-text-muted:rgba(0,0,0,.6); --ed-accent:#0a66c2; --ed-accent2:#004182; --ed-on-accent:#ffffff; --ed-card:#fff; --ed-card-text:#1a1a1a; --ed-card-muted:#8a8a8a; --ed-border:rgba(0,0,0,.08); }
 
 /* Header */
@@ -1393,7 +1394,8 @@ html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rg
 .editorial[data-theme="mini"] .editorial-back-btn,
 .editorial[data-theme="zip"] .editorial-back-btn,
 .editorial[data-theme="patches"] .editorial-back-btn,
-.editorial[data-theme="wend"] .editorial-back-btn {
+.editorial[data-theme="wend"] .editorial-back-btn,
+.editorial[data-theme="sumbreak"] .editorial-back-btn {
   background: rgba(255,255,255,0.85);
   border-color: rgba(0,0,0,0.1);
 }
@@ -1510,7 +1512,8 @@ html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rg
 .editorial[data-theme="mini"] .ed-game-tab,
 .editorial[data-theme="zip"] .ed-game-tab,
 .editorial[data-theme="patches"] .ed-game-tab,
-.editorial[data-theme="wend"] .ed-game-tab {
+.editorial[data-theme="wend"] .ed-game-tab,
+.editorial[data-theme="sumbreak"] .ed-game-tab {
   background: rgba(255,255,255,0.7);
   border-color: rgba(0,0,0,0.1);
 }

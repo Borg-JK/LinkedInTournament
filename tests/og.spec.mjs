@@ -10,11 +10,11 @@ import path from 'node:path';
 
 const OOB_URL = 'http://127.0.0.1:9099/emulator/v1/projects/demo-lt/oobCodes';
 const FROZEN_NOW = new Date('2026-10-13T12:00:00+02:00');
-const DATA_FILES = ['queens', 'tango', 'mini', 'zip', 'patches'].map(g => path.resolve(`${g}_data.json`));
+const DATA_FILES = ['queens', 'tango', 'mini', 'zip', 'patches', 'wend', 'sumbreak'].map(g => path.resolve(`${g}_data.json`));
 
 // What the page should say about those files, read from them: they grow
 // with each newer chat export, so nothing here is pinned to a date.
-const LABELS = { queens: 'Queens', tango: 'Tango', mini: 'Mini Sudoku', zip: 'Zip', patches: 'Patches' };
+const LABELS = { queens: 'Queens', tango: 'Tango', mini: 'Mini Sudoku', zip: 'Zip', patches: 'Patches', wend: 'Wend', sumbreak: 'Sumbreak' };
 const fmtDay = iso => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const GAME_ENDS = Object.fromEntries(DATA_FILES.map((file, i) => {
   const dates = Object.values(JSON.parse(fs.readFileSync(file, 'utf8'))).flat().map(e => e.date).sort();
@@ -105,10 +105,10 @@ test('the OG Tournament: private, imported, shared and unshared', async ({ brows
   await borg.page.getByRole('button', { name: 'Let in' }).click();
   await expect(borg.page.locator('[data-snap="og:viewer"]')).toHaveText(['AnaRemove']);
 
-  // Picking only a Queens file updates Queens and keeps the other four games.
+  // Picking only a Queens file updates Queens and keeps the other games.
   borg.page.once('dialog', d => {
     expect(d.message()).toContain('Update Queens with these files');
-    expect(d.message()).toContain('Tango, Mini Sudoku, Zip and Patches stay as they are.');
+    expect(d.message()).toContain('Tango, Mini Sudoku, Zip, Patches, Wend and Sumbreak stay as they are.');
     d.accept();
   });
   await borg.page.getByTestId('og-import').setInputFiles({
