@@ -95,7 +95,6 @@ GAMES = {
         "time_key":   "sumbreak_time",
         "base_num":   1,
         "base_date":  datetime(2026, 11, 18),  # Sumbreak #1 was 18/11/2026
-        "first_num":  2,                       # the group played #1 as a tutorial
         "pattern":    re.compile(r'Sumbreak\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
         "pattern2":   re.compile(r'Sumbreak\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
     },
@@ -282,8 +281,6 @@ def parse_game(game_cfg):
             continue
 
         game_num = int(m.group(1))
-        if game_num < game_cfg.get("first_num", 0):
-            continue
         mins, secs = int(m.group(2)), int(m.group(3))
         correct_date = base_date + timedelta(days=(game_num - base_num))
         if correct_date < START_DATE:
