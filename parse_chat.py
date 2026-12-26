@@ -184,7 +184,8 @@ def has_quoted_player_prefix(body, match_start, known_names):
     previous_lines = [line.strip() for line in body[:match_start].splitlines() if line.strip()]
     if not previous_lines:
         return False
-    return previous_lines[-1] in known_names
+    # A quote of the phone's own owner shows up as "You", not their name.
+    return previous_lines[-1] in known_names or previous_lines[-1] == "You"
 
 
 def find_score_match(body, patterns, known_names):

@@ -23,6 +23,26 @@ Firestore security rules live in `firestore.rules`; deploy them with:
 firebase deploy --only firestore:rules --project linkedintournam
 ```
 
+## The OG Tournament
+
+The original site's history (from 1 January 2026, the `*_data.json` files
+`parse_chat.py` makes from the WhatsApp exports) lives in the app as a private archive: the **OG
+Tournament** tab, shown with the same Standings / Hall of Fame / Battle /
+Scoring views as a live tournament. Only its owner and the people the owner
+lets in see the tab or can read the data — see `lib/og.js` and the
+`match /og/{docId}` block in `firestore.rules`.
+
+- The account with the username `borg` claims it on its first visit to `/og`.
+- The owner loads the data from the page itself: pick the five
+  `*_data.json` files (they're turned into one compact JSON string in
+  `og/archive`). Loading all five again replaces it; picking only some
+  (say `queens_data.json` after a newer chat export) updates just those games.
+- To add a newer WhatsApp export: put it in that game's `.txt` file (the
+  `.txt` files are gitignored), run `parse_chat.py`, then load the new
+  `*_data.json` in the OG tab. Games can end on different days; each game's
+  50% attendance is counted up to its own last posted time.
+- "Who can see this" (owner only) lets people in by username, or takes them off.
+
 ## Legacy data
 
 The original site's history (Jan–May 2026, scraped from WhatsApp chat

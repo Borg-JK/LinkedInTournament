@@ -361,6 +361,48 @@ service cloud.firestore {
     // only be created by the uid it points to, and only if it isn't already taken —
     // this is the source of truth for uniqueness, the client-side check is just UX.
     // Immutable once claimed for now (no rename support yet — flagged to Borg).
+    // ── The OG Tournament (lib/og.js) ─────────────────────────────────
+    // The original WhatsApp-era history, private to its owner and the
+    // people the owner lets in. og/access names them; og/archive is the
+    // history itself. The first claim of og/access is only open to the
+    // account behind the username "borg"; from then on ownerUid decides,
+    // and it can't be changed.
+    match /og/{docId} {
+      function ogAccess() {
+        return get(/databases/$(database)/documents/og/access).data;
+      }
+      function ogExists() {
+        return exists(/databases/$(database)/documents/og/access);
+      }
+      function isOgOwner() {
+        return request.auth != null && ogExists() && ogAccess().ownerUid == request.auth.uid;
+      }
+      function canSeeOg() {
+        return request.auth != null && ogExists()
+          && (ogAccess().ownerUid == request.auth.uid || request.auth.uid in ogAccess().viewers);
+      }
+
+      allow read: if canSeeOg();
+
+      allow create: if docId == 'access' && request.auth != null
+                    && get(/databases/$(database)/documents/usernames/borg).data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['ownerUid', 'viewers'])
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.viewers is list
+                    && request.resource.data.viewers.size() == 0;
+      allow update: if docId == 'access' && isOgOwner()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewers'])
+                    && request.resource.data.viewers is list
+                    && request.resource.data.viewers.size() <= 200;
+
+      allow create, update: if docId == 'archive' && isOgOwner()
+                    && request.resource.data.keys().hasOnly(['json', 'players', 'start', 'end', 'updatedAt'])
+                    && request.resource.data.json is string
+                    && request.resource.data.json.size() < 1000000
+                    && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /usernames/{username} {
       allow read: if request.auth != null;
       allow create: if request.auth != null

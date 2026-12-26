@@ -42,10 +42,12 @@ export default function ScoringTab({ tournament }) {
         </div>
       </div>
 
-      <div className="scoring-block">
-        <div className="scoring-block-title">Joining</div>
-        <div className="scoring-block-body">{policy?.desc}</div>
-      </div>
+      {policy && (
+        <div className="scoring-block">
+          <div className="scoring-block-title">Joining</div>
+          <div className="scoring-block-body">{policy.desc}</div>
+        </div>
+      )}
     </div>
   );
 }

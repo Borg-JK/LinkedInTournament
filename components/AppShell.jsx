@@ -13,12 +13,14 @@ import { useFriends } from '../lib/useFriends';
 import { useTournamentInvites, useWaitlist } from '../lib/useTournaments';
 import { useFeedBadge } from '../lib/feedSeen';
 import NavIcon from './NavIcon';
+import { useOgAccess } from '../lib/og';
 
 // Which section a page belongs to. Tournament pages (new, manage, a
 // non-member's view) sit under Today, where your tournaments are listed.
 function sectionFor(pathname, query) {
   if (pathname === '/' && query.view === 'history') return 'history';
   if (pathname.startsWith('/feed')) return 'feed';
+  if (pathname.startsWith('/og')) return 'og';
   if (pathname.startsWith('/friends')) return 'friends';
   if (pathname.startsWith('/tournaments/search')) return 'find';
   if (pathname.startsWith('/install')) return 'install';
@@ -70,6 +72,9 @@ export default function AppShell({ children }) {
   const { invites } = useTournamentInvites();
   useWaitlist(); // lazily promotes any waitlisted memberships whose wait is over
   const feedBadge = useFeedBadge();
+  // The OG Tournament's tab shows only for the people who can open it.
+  const og = useOgAccess();
+  const showOg = og.status === 'owner' || og.status === 'viewer' || og.status === 'claimable';
   const [menu, setMenu] = useState(null); // 'side' | 'top' | null
   const sideRef = useRef(null);
   const topRef = useRef(null);
@@ -89,6 +94,7 @@ export default function AppShell({ children }) {
   const NAV = [
     { id: 'today', label: 'Today', icon: 'today', href: '/', badge: invites.length },
     { id: 'feed', label: 'Feed', icon: 'feed', href: '/feed', badge: feedBadge },
+    ...(showOg ? [{ id: 'og', label: 'OG Tournament', short: 'OG', icon: 'og', href: '/og' }] : []),
     { id: 'find', label: 'Find', icon: 'find', href: '/tournaments/search' },
     { id: 'friends', label: 'Friends', icon: 'friends', href: '/friends', badge: incomingRequests.length },
     { id: 'history', label: 'History', icon: 'history', href: '/?view=history' },
@@ -152,7 +158,7 @@ export default function AppShell({ children }) {
               <NavIcon name={n.icon} size={22} />
               {n.badge > 0 && <span className="shell-tab-badge">{n.badge}</span>}
             </span>
-            <span>{n.label}</span>
+            <span>{n.short || n.label}</span>
           </a>
         ))}
       </nav>

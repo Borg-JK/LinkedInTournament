@@ -154,6 +154,35 @@ await expect('after leaving the tournament: reading the chat', read('u_jacco', M
 await expect('after leaving the tournament: posting', write('u_jacco', MSG('m9'), { authorUid: str('u_jacco'), text: str('hi') }, { serverTime: ['createdAt'] }), false);
 await adminSetMembers('tournaments/t_ratio', ['u_borg', 'u_ana', 'u_nick', 'u_jacco']);
 
+console.log('— the OG Tournament');
+// usernames/borg is u_borg in the seed: only that account may claim it.
+const list = uids => ({ arrayValue: { values: uids.map(str) } });
+const ACCESS = 'og/access';
+const ARCHIVE = 'og/archive';
+const archiveFields = { json: str('{"version":1}'), players: { integerValue: '1' }, start: str('2026-01-01'), end: str('2026-09-18') };
+await expect('nobody can read it before it exists', read('u_borg', ACCESS), false);
+await expect('someone else claims it', write('u_ana', ACCESS, { ownerUid: str('u_ana'), viewers: list([]) }), false);
+await expect('claiming it for someone else', write('u_borg', ACCESS, { ownerUid: str('u_ana'), viewers: list([]) }), false);
+await expect('claiming it with people already let in', write('u_borg', ACCESS, { ownerUid: str('u_borg'), viewers: list(['u_ana']) }), false);
+await expect('the owner claims it', write('u_borg', ACCESS, { ownerUid: str('u_borg'), viewers: list([]) }), true);
+await expect('the owner reads who can see it', read('u_borg', ACCESS), true);
+await expect('the owner loads the data', write('u_borg', ARCHIVE, archiveFields, { serverTime: ['updatedAt'] }), true);
+await expect('the data with an extra field', write('u_borg', ARCHIVE, { ...archiveFields, x: str('y') }, { serverTime: ['updatedAt'] }), false);
+await expect('the owner reads the data', read('u_borg', ARCHIVE), true);
+await expect('someone not let in reads the data', read('u_ana', ARCHIVE), false);
+await expect('someone not let in reads who can see it', read('u_ana', ACCESS), false);
+await expect('someone not let in writes the data', write('u_ana', ARCHIVE, archiveFields, { serverTime: ['updatedAt'] }), false);
+await expect('someone not let in lets themselves in', write('u_ana', ACCESS, { ownerUid: str('u_borg'), viewers: list(['u_ana']) }), false);
+await expect('the owner lets Ana in', write('u_borg', ACCESS, { ownerUid: str('u_borg'), viewers: list(['u_ana']) }), true);
+await expect('let in: reading the data', read('u_ana', ARCHIVE), true);
+await expect('let in: reading who can see it', read('u_ana', ACCESS), true);
+await expect('let in: writing the data', write('u_ana', ARCHIVE, archiveFields, { serverTime: ['updatedAt'] }), false);
+await expect('let in: letting someone else in', write('u_ana', ACCESS, { ownerUid: str('u_borg'), viewers: list(['u_ana', 'u_nick']) }), false);
+await expect('handing ownership to someone else', write('u_borg', ACCESS, { ownerUid: str('u_ana'), viewers: list(['u_ana']) }), false);
+await expect('deleting the data', del('u_borg', ARCHIVE), false);
+await expect('the owner takes Ana off again', write('u_borg', ACCESS, { ownerUid: str('u_borg'), viewers: list([]) }), true);
+await expect('taken off: reading the data', read('u_ana', ARCHIVE), false);
+
 console.log('— unchanged');
 await expect('any signed-in user can still read the score itself', read('u_long', POST), true);
 

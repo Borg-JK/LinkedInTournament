@@ -3740,3 +3740,41 @@ html[data-theme="overall"] { --ed-bg:#f4f2ee; --ed-bg-soft:#f4f2ee; --ed-text:rg
     padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right));
   }
 }
+
+/* ── The OG Tournament (pages/og.jsx) ─────────────────────────────────── */
+.og-metric {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-end;
+  color: var(--ed-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.og-help { margin: 8px 0 16px; font-size: 0.92rem; line-height: 1.55; color: inherit; opacity: 0.75; }
+.og-help code { font-size: 0.85em; overflow-wrap: anywhere; }
+.og-file { position: relative; display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; }
+.og-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+.og-file.is-busy { opacity: 0.6; cursor: progress; }
+.og-message { margin-top: 12px; font-size: 0.9rem; line-height: 1.5; }
+.og-message-error { color: #cc1016; }
+.og-add { display: flex; gap: 8px; align-items: center; }
+.og-add .og-input { margin-bottom: 0; flex: 1; min-width: 0; font-size: 16px; }
+.og-add .btn-sm { min-height: 44px; flex: none; }
+.og-empty { margin-top: 14px; font-size: 0.9rem; color: var(--ed-card-muted); }
+.og-viewers { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.og-viewers li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ed-border);
+  overflow-wrap: anywhere;
+}
+.og-subtitle { margin-top: 28px; }
+/* The phone header runs column-reverse (the back button on top); the
+   scoring picker belongs under the title instead. */
+@media (max-width: 640px) {
+  .og-metric { order: -1; align-self: flex-start; }
+}

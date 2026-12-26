@@ -25,6 +25,8 @@ const SECTIONS = [
   { id: 'chat',      num: '05', label: 'Chat' },
 ];
 
+const EMPTY = {};
+
 function useMemberNames(memberUids) {
   const [names, setNames] = useState({});
   const key = (memberUids || []).slice().sort().join(',');
@@ -41,9 +43,18 @@ function useMemberNames(memberUids) {
   return names;
 }
 
-export default function TournamentEditorial({ tournament, myUid, manageHref }) {
+// `archive` (the OG Tournament, pages/og.jsx) shows a finished history
+// instead of live scores: { byUidGame, names, periodEnd }. It has no chat
+// and no back button (it lives in the app frame), takes its own heading,
+// and can add sections of its own: extraSections [{ id, label, render }].
+export default function TournamentEditorial({ tournament, myUid, manageHref, archive = null, eyebrow = 'Tournament', subtitle = null, headerAside = null, extraSections = [] }) {
   const router = useRouter();
   const [section, setSection] = useState('standings');
+  const sections = [
+    ...SECTIONS.filter(s => !(archive && s.id === 'chat')),
+    ...extraSections.map((s, i) => ({ ...s, num: String(SECTIONS.length - (archive ? 1 : 0) + i + 1).padStart(2, '0') })),
+  ];
+  const extra = extraSections.find(s => s.id === section);
   // On a phone the tabs scroll sideways; keep the open one in view (a link
   // straight to Chat would otherwise open with its tab off-screen).
   useEffect(() => {
@@ -52,11 +63,12 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
 
   // A link can open a section directly: /tournaments/{id}?section=chat.
   useEffect(() => {
-    if (router.isReady && SECTIONS.some(s => s.id === router.query.section)) setSection(router.query.section);
+    if (router.isReady && sections.some(s => s.id === router.query.section)) setSection(router.query.section);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router.isReady, router.query.section]);
   const [themeGame, setThemeGame] = useState(tournament.games.length > 1 ? 'overall' : tournament.games[0]);
-  const names = useMemberNames(tournament.members);
+  const liveNames = useMemberNames(archive ? [] : tournament.members);
+  const names = archive ? archive.names : liveNames;
 
   // Only Standings has a per-game selector to theme the page against — the
   // other sections always use the dark "overall" look.
@@ -76,15 +88,17 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
     return () => html.removeAttribute('data-theme');
   }, [themeGame]);
 
-  const pairs = tournament.members.flatMap(uid => tournament.games.map(gameId => ({ uid, gameId })));
-  const byUidGame = usePlayerGameScores(pairs);
-  const dataReady = tournament.members.every(uid => tournament.games.every(g => byUidGame[uid]?.[g] !== undefined));
-  const joinedAtByUid = useTournamentMemberJoinDates(tournament.id);
+  const pairs = archive ? [] : tournament.members.flatMap(uid => tournament.games.map(gameId => ({ uid, gameId })));
+  const liveByUidGame = usePlayerGameScores(pairs);
+  const byUidGame = archive ? archive.byUidGame : liveByUidGame;
+  const dataReady = !!archive || tournament.members.every(uid => tournament.games.every(g => byUidGame[uid]?.[g] !== undefined));
+  const liveJoinedAt = useTournamentMemberJoinDates(archive ? null : tournament.id);
+  const joinedAtByUid = archive ? EMPTY : liveJoinedAt;
 
   const theme = themeFor(themeGame);
   const today = todayIso();
-  const periodEnd = effectivePeriodEnd(tournament, today);
-  const status = revealStatus(tournament, today);
+  const periodEnd = archive ? archive.periodEnd : effectivePeriodEnd(tournament, today);
+  const status = archive ? null : revealStatus(tournament, today);
 
   const tabProps = {
     tournament, names, byUidGame, dataReady, myUid, periodEnd, joinedAtByUid,
@@ -96,17 +110,18 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
       <div className="editorial-inner">
         <div className="tournament-header">
           <div>
-            <div className="tournament-eyebrow">Tournament</div>
+            <div className="tournament-eyebrow">{eyebrow}</div>
             <h1 className="tournament-title">{tournament.name}</h1>
             <p className="tournament-sub">
-              Standings for qualifying players who showed up at least {tournament.eligibilityThresholdPct}% of the time.
+              {subtitle || `Standings for qualifying players who showed up at least ${tournament.eligibilityThresholdPct}% of the time.`}
             </p>
           </div>
-          <a href="/" className="editorial-back-btn">← Back to games</a>
+          {headerAside}
+          {!archive && <a href="/" className="editorial-back-btn">← Back to games</a>}
         </div>
 
         <div className="tournament-section-tabs" data-tour="t-tabs">
-          {SECTIONS.map(s => (
+          {sections.map(s => (
             <button
               key={s.id}
               type="button"
@@ -133,7 +148,9 @@ export default function TournamentEditorial({ tournament, myUid, manageHref }) {
         )}
 
         <div data-tour="t-body">
-        {section === 'chat' ? (
+        {extra ? (
+          extra.render()
+        ) : section === 'chat' ? (
           // The chat doesn't need the scores, so it doesn't wait for them.
           <TournamentChat tournament={tournament} />
         ) : !dataReady ? (
