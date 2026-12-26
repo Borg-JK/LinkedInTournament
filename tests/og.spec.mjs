@@ -22,6 +22,13 @@ const GAME_ENDS = Object.fromEntries(DATA_FILES.map((file, i) => {
 }));
 const DATA_END = Object.values(GAME_ENDS).sort().at(-1);
 const listLabels = ids => (ids.length > 1 ? `${ids.slice(0, -1).map(g => LABELS[g]).join(', ')} and ${LABELS[ids.at(-1)]}` : LABELS[ids[0]]);
+// The subtitle's sentence(s) for games that end before \`end\`, grouped by day,
+// e.g. "Tango, Mini Sudoku and Zip stop on 18 September. Patches stops on 25 December."
+const stopSentences = (ends, end) => {
+  const byDay = {};
+  for (const g of Object.keys(LABELS)) if (ends[g] < end) (byDay[ends[g]] ||= []).push(g);
+  return Object.keys(byDay).sort().map(day => `${listLabels(byDay[day])} ${byDay[day].length > 1 ? 'stop' : 'stops'} on ${fmtDay(day).replace(/ \d{4}$/, '')}.`).join(' ');
+};
 
 async function oobLinkFor(email) {
   const res = await fetch(OOB_URL);
@@ -71,10 +78,8 @@ test('the OG Tournament: private, imported, shared and unshared', async ({ brows
   await expect(borg.page.locator('.tournament-sub')).toContainText(`1 January 2026 to ${fmtDay(DATA_END)}`);
   // Games that stopped before the last day are named, with where they stop
   // (Queens runs on past the others in the newer chat export).
-  const early = Object.keys(GAME_ENDS).filter(g => GAME_ENDS[g] < DATA_END);
-  if (early.length && early.every(g => GAME_ENDS[g] === GAME_ENDS[early[0]])) {
-    await expect(borg.page.locator('.tournament-sub')).toContainText(`${listLabels(early)} stop on ${fmtDay(GAME_ENDS[early[0]]).replace(/ \d{4}$/, '')}.`);
-  }
+  const stops = stopSentences(GAME_ENDS, DATA_END);
+  if (stops) await expect(borg.page.locator('.tournament-sub')).toContainText(stops);
   const tabs = borg.page.locator('.tournament-section-tabs');
   for (const label of ['Standings', 'Hall of Fame', 'Battle', 'Scoring', 'Who can see this']) {
     await expect(tabs.getByRole('button', { name: label })).toBeVisible();
@@ -112,10 +117,8 @@ test('the OG Tournament: private, imported, shared and unshared', async ({ brows
     buffer: Buffer.from(JSON.stringify({ Newcomer: [{ date: '2026-12-31', time_seconds: 20 }] })),
   });
   await expect(borg.page.locator('.og-import .og-message')).toContainText('Updated Queens:');
-  const othersEnd = ['tango', 'mini', 'zip', 'patches'].map(g => GAME_ENDS[g]).sort().at(-1);
   await expect(borg.page.locator('.tournament-sub')).toContainText(`1 January 2026 to ${fmtDay('2026-12-31')}`);
-  await expect(borg.page.locator('.tournament-sub')).toContainText('Tango, Mini Sudoku, Zip and Patches stop on');
-  await expect(borg.page.locator('.tournament-sub')).toContainText(fmtDay(othersEnd).replace(/ \d{4}$/, ''));
+  await expect(borg.page.locator('.tournament-sub')).toContainText(stopSentences({ ...GAME_ENDS, queens: '2026-12-31' }, '2026-12-31'));
 
   // Ana sees the tab and the history, but can't manage it.
   await ana.page.goto('/');

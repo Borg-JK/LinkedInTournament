@@ -95,7 +95,7 @@ export default function OgTournament() {
     if (view.gameEnds[g] < view.end) (stoppedEarly[view.gameEnds[g]] ||= []).push(getGame(g)?.label || g);
   }
   const stops = Object.entries(stoppedEarly).sort(([a], [b]) => (a < b ? -1 : 1))
-    .map(([day, labels]) => `${labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : labels[0]} stop on ${fmtDay(day).replace(/ \d{4}$/, '')}.`);
+    .map(([day, labels]) => `${labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : labels[0]} ${labels.length > 1 ? 'stop' : 'stops'} on ${fmtDay(day).replace(/ \d{4}$/, '')}.`);
   const subtitle = `Where it started: every time posted in the WhatsApp group from ${fmtDay(view.start)} to ${fmtDay(view.end)}. `
     + (stops.length ? `${stops.join(' ')} ` : '')
     + `Standings count players who showed up at least ${tournament.eligibilityThresholdPct}% of the time.`;

@@ -75,8 +75,8 @@ GAMES = {
         "time_key":   "patches_time",
         "base_num":   1,
         "base_date":  datetime(2026, 3, 18),   # Patches #1 was 18/03/2026
-        "pattern":    re.compile(r'Patches\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
-        "pattern2":   re.compile(r'Patches\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
+        "pattern":    re.compile(r'Patc[hj]es\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)[^\d\n]*\|[^\d]*(\d+):(\d{2})', re.IGNORECASE),
+        "pattern2":   re.compile(r'Patc[hj]es\s+(?:#|[Nn][r.]\.?|n\.\u00ba)\s*(\d+)\s*\n\s*(\d+):(\d{2})', re.IGNORECASE),
     },
 }
 
