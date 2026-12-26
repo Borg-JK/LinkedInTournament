@@ -82,6 +82,13 @@ GAMES = {
 
 START_DATE = datetime(2026, 1, 1)
 
+# Real names for senders WhatsApp shows by nickname or number, e.g.
+#   { "ev": "Evelyn", "+48 123 456 789": "Name" }
+# Kept in name_aliases.json next to this script, which is gitignored: the
+# repo is public. Quote detection still uses the raw WhatsApp names.
+ALIASES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "name_aliases.json")
+NAME_ALIASES = json.load(open(ALIASES_FILE, encoding="utf-8")) if os.path.exists(ALIASES_FILE) else {}
+
 # Message line pattern  [DD/MM/YYYY, HH:MM:SS] Sender: body
 MSG_PAT = re.compile(r'^\[(\d{2}/\d{2}/\d{4}), (\d{2}:\d{2}:\d{2})\] ([^:]+): (.*)$')
 
@@ -259,6 +266,7 @@ def parse_game(game_cfg):
         if correct_date < START_DATE:
             continue
         clean_name = clean_sender_name(sender)
+        clean_name = NAME_ALIASES.get(clean_name, clean_name)
 
         data_by_person[clean_name].append({
             num_key:          game_num,

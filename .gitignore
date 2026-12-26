@@ -24,6 +24,9 @@ mini.txt
 zip.txt
 patches.txt
 
+# Real names for WhatsApp nicknames and numbers (see parse_chat.py).
+name_aliases.json
+
 # Local scraper config can contain private group names.
 whatsapp_scraper_config.json
 
